@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { JsonCaseRepository } from './json-case.repository';
-import { JsonDatabaseService } from '../database/json-database.service';
+import { McpDatabaseService } from '../database/mcp-database.service';
+import { MysqlCaseRepository } from './mysql-case.repository';
 
 @Injectable()
-export class CaseRepositoryService extends JsonCaseRepository {
-  constructor(jsonDb: JsonDatabaseService) {
-    super(jsonDb);
+export class CaseRepositoryService extends MysqlCaseRepository {
+  constructor(mySqlpDb: McpDatabaseService) {
+    super(mySqlpDb);
   }
 }

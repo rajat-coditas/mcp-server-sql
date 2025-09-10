@@ -13,7 +13,7 @@ export class ToolsService implements OnModuleInit {
     console.log('✅ CaseRepositoryFactory initialized with DI service');
   }
 
-  getCaseRepository(): ICaseRepository {
+  getCaseRepository(): Partial<ICaseRepository> {
     return this.caseRepository;
   }
 }
