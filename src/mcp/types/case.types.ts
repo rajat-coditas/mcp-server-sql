@@ -49,13 +49,20 @@ export interface CaseSearchResult {
 }
 
 export interface CaseFieldsResult {
-  success: boolean;
-  case_id: string;
-  data: Partial<CaseDto>;
-  fields_returned?: string[];
-  fields_not_found?: string[];
-  message?: string;
-  error?: string;
+  content: [
+    {
+      type: string,
+      data: {
+        success: boolean;
+        case_id: string;
+        data: Partial<CaseDto>;
+        fields_returned?: string[];
+        fields_not_found?: string[];
+        message?: string;
+        error?: string;
+      }
+    }
+  ]
 }
 
 export interface CaseResult {

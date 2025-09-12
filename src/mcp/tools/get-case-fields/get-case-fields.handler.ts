@@ -12,20 +12,34 @@ export class GetCaseFieldsHandler {
 
       if (!caseData) {
         return {
-          success: false,
-          error: `Case with ID '${case_id}' not found`,
-          case_id,
-          data: {},
+          content: [
+            {
+              type: 'json',
+              data: {
+                success: false,
+                case_id,
+                data: {},
+                error: 'Case not found'
+              }
+            }
+          ]
         };
       }
 
       // If no specific fields requested, return all data
       if (!fields || fields.length === 0) {
         return {
-          success: true,
-          case_id,
-          data: caseData,
-          message: `Retrieved all fields for case: ${case_id}`,
+          content: [
+            {
+              type: 'json',
+              data: {
+                success: true,
+                case_id,
+                data: caseData,
+                message: `Retrieved all fields for case: ${case_id}`
+              }
+            }
+          ]
         };
       }
 
@@ -44,19 +58,33 @@ export class GetCaseFieldsHandler {
       });
 
       return {
-        success: true,
-        case_id,
-        data: filteredData,
-        fields_returned: availableFields,
-        fields_not_found: missingFields,
-        message: `Retrieved ${availableFields.length} field(s) for case: ${case_id}`,
+        content: [
+          {
+            type: 'json',
+            data: {
+              success: true,
+              case_id,
+              data: filteredData,
+              fields_returned: availableFields,
+              fields_not_found: missingFields,
+              message: `Retrieved ${availableFields.length} field(s) for case: ${case_id}`,
+            }
+          }
+        ]
       };
     } catch (error) {
       return {
-        success: false,
-        error: `Failed to retrieve case fields: ${error.message}`,
-        case_id,
-        data: {},
+        content: [
+          {
+            type: 'json',
+            data: {
+              success: false,
+              case_id,
+              data: {},
+              error: `Failed to retrieve case fields: ${error.message}`
+            }
+          }
+        ]
       };
     }
   }
