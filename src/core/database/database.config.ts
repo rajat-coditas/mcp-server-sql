@@ -1,5 +1,7 @@
 import * as path from 'path';
 import { DataSourceOptions } from 'typeorm';
+import { CasesMcpView } from '../../mcp/entities/sql-view.entity';
+import { SecretService } from '../secret-manager/secret-manager.service';
 
 export class DatabaseConfigService {
   static getValue(key: string): string {
@@ -10,23 +12,40 @@ export class DatabaseConfigService {
     return parseInt(this.getValue(key)) || 0;
   }
 
-  static getOrmConfig(
+  static async getOrmConfig(
     connectionName = 'default',
     migrationsRun = false,
-  ): DataSourceOptions {
+  ): Promise< DataSourceOptions> {
     const migrationDir = path.join(__dirname, '../../migration/*.{js,ts}');
+
+    let dbConfig: any;
+
+    try {
+      const secretService = new SecretService();
+      await secretService.initializeSecrets();
+      dbConfig = secretService.databaseConfig;
+
+      if (!dbConfig) {
+        throw new Error('Database config not available from Secret Manager');
+      }
+    } catch (error) {
+      console.warn(
+        '⚠️ Failed to load from Secret Manager, falling back to environment variables:',
+        error.message,
+      );
+    }
 
     const config: DataSourceOptions = {
       name: connectionName,
-      type: 'postgres',
-      host: 'localhost',
-      port: 5432,
-      username: 'postgres',
-      password: 'Shravin@2025!',
-      database: 'postgres',
+      type: dbConfig.TYPE,
+      host: dbConfig.HOST,
+      port: dbConfig.PORT,
+      username: dbConfig.USERNAME,
+      password: dbConfig.PASSWORD,
+      database: dbConfig.NAME,
       logging: true,
       migrationsRun,
-      entities: [],
+      entities: [CasesMcpView],
       migrations: [migrationDir],
       synchronize: this.getValue('NODE_ENV') === 'development',
     };

@@ -1,5 +1,6 @@
 import { ICaseRepository } from './case.repository.interface';
 import { CaseRepositoryService } from './case.repository.service';
+import { Logger } from '@nestjs/common';
 
 export enum RepositoryType {
   JSON = 'json',
@@ -9,17 +10,25 @@ export enum RepositoryType {
 }
 
 export class CaseRepositoryFactory {
-  private static instance: ICaseRepository;
+  private static instance: Partial<ICaseRepository>;
   private static currentType: RepositoryType;
   private static injectedService: CaseRepositoryService;
+  private static logger = new Logger(CaseRepositoryFactory.name);
 
   static setInjectedService(service: CaseRepositoryService) {
     this.injectedService = service;
   }
 
   static getInstance(
-    type: RepositoryType = RepositoryType.JSON,
-  ): ICaseRepository {
+    type: RepositoryType = RepositoryType.MYSQL,
+  ): Partial<ICaseRepository> {
+    // Debug log to check what type is being requested
+    if (!type) {
+      this.logger.log(
+        `⚠️ No type provided, using default: ${RepositoryType.MYSQL}`,
+      );
+      type = RepositoryType.MYSQL;
+    }
     // Return existing instance if same type requested
     if (this.instance && this.currentType === type) {
       return this.instance;
@@ -43,9 +52,19 @@ export class CaseRepositoryFactory {
         throw new Error('PostgreSQL repository not implemented yet');
 
       case RepositoryType.MYSQL:
-        // TODO: Implement when MySQL is needed
-        // this.instance = new MySqlCaseRepository(mysqlConfig);
-        throw new Error('MySQL repository not implemented yet');
+        this.logger.log('🔧 Factory: Setting up MySQL repository');
+        // Use the MySQL repository implementation
+        if (this.injectedService) {
+          this.instance = this.injectedService;
+        } else {
+          this.logger.error(
+            '❌ Factory: CaseRepositoryService not initialized',
+          );
+          throw new Error(
+            'CaseRepositoryService not initialized. Make sure the application has started properly.',
+          );
+        }
+        break;
 
       default:
         throw new Error(`Unsupported repository type: ${type}`);
@@ -66,11 +85,13 @@ export class CaseRepositoryFactory {
 }
 
 // Convenience function to get repository
-export const getCaseRepository = (type?: RepositoryType): ICaseRepository => {
+export const getCaseRepository = (
+  type?: RepositoryType,
+): Partial<ICaseRepository> => {
   const repositoryType =
     type ||
     (process.env.CASE_REPOSITORY_TYPE as RepositoryType) ||
-    RepositoryType.JSON;
+    RepositoryType.MYSQL;
 
   return CaseRepositoryFactory.getInstance(repositoryType);
 };

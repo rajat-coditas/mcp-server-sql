@@ -4,10 +4,7 @@ import { config } from 'dotenv';
 
 config();
 
-const options = DatabaseConfigService.getOrmConfig(
-  'migration_connection',
-  true,
-);
-const connection = new DataSource(options);
-
-export default connection;
+export default (async () => {
+  const options = await DatabaseConfigService.getOrmConfig('migration_connection', true);
+  return new DataSource(options);
+})();
